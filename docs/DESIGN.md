@@ -87,7 +87,7 @@ From `Motion` in `tokens.dart`: 150 ms (fast), 250 ms (medium), 400 ms (slow), w
 
 | Component | File | Notes |
 | --- | --- | --- |
-| `EventArtwork` | `core/widgets/event_artwork.dart` | Generated cover art: category gradient, soft light source, a seeded pattern (rings, stripes, dots or waves), a large cropped icon and fine grain. Seeded by event id so each event looks different but stable. Optional scrim for text and a muted mode for past events. |
+| `EventArtwork` | `core/widgets/event_artwork.dart` | Generated cover art drawn as a small illustration: category gradient sky, a sun disc with a halo, a faint seeded pattern, three layers of rolling hills and fine grain. The category mark is deliberately quiet and placed per layout (`thumbnail`, `card`, `hero`) so it never sits behind titles, badges or price chips. Seeded by event id so each event differs but stays stable. Optional scrim (clear at the top, 85 percent black at the foot) for text, and a muted mode for past events. |
 | `DateBadge` | `core/widgets/date_badge.dart` | Month and day tile laid over artwork. |
 | `PriceChip`, `SpotsPill` | `core/widgets/pills.dart` | Price in primary or secondary containers. Availability is green, amber at five places or 80 percent full, red when sold out. |
 | `EventCard` | `features/events/presentation/widgets/event_card.dart` | Standard card anatomy: artwork with date badge, category and time eyebrow, title, venue, price and availability. |
