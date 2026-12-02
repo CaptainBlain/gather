@@ -16,10 +16,16 @@ final eventsProvider = StreamProvider<List<Event>>(
   (ref) => ref.watch(eventsRepositoryProvider).watchEvents(),
 );
 
-/// A single event by id. Emits `null` if the event does not exist.
-final eventProvider = StreamProvider.family<Event?, String>(
-  (ref, id) => ref.watch(eventsRepositoryProvider).watchEvent(id),
-);
+/// A single event by id, taken from [eventsProvider] so it is available
+/// straight away when opened from a list. Holds `null` if there is no match.
+final eventProvider = Provider.family<AsyncValue<Event?>, String>((ref, id) {
+  return ref.watch(eventsProvider).whenData((events) {
+    for (final event in events) {
+      if (event.id == id) return event;
+    }
+    return null;
+  });
+});
 
 /// Events that have not finished yet.
 final upcomingEventsProvider = Provider<AsyncValue<List<Event>>>((ref) {
