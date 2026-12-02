@@ -192,15 +192,16 @@ flutter run -d chrome                     # demo data, no setup
 flutter run -d chrome --dart-define-from-file=config/firebase.local.json
 ```
 
-- **Layout.** On windows wider than a phone the app sits in a phone width column (`PhoneFrame` in `lib/core/widgets`) on a soft backdrop, with a short introduction beside it on wide screens. The app below sees a phone sized `MediaQuery`, so sheets and snack bars stay inside the column. Phones and narrow windows get the app edge to edge.
-- **Platform differences.** Haptics are a no-op in the browser, the brand fonts load before the first frame so chips are measured with the right face, and the map uses the same OpenStreetMap tiles. The anonymous session is kept in the browser, so a returning visitor keeps their bookings.
+- **Layout.** On a desktop window (at least 720 by 560, driven by a mouse or trackpad) the app sits in a phone width column (`PhoneFrame` in `lib/core/widgets`) on a soft backdrop, with a short introduction beside it on wide screens. The app below sees a phone sized `MediaQuery`, so sheets and snack bars stay inside the column, and any keyboard or notch inset is passed through where it overlaps the column. Phones in either orientation, touch tablets and small windows get the app edge to edge.
+- **Platform differences.** Haptics are a no-op in the browser, the first frame waits up to 4 seconds for the brand fonts so chips are measured with the right face, and the map uses the same OpenStreetMap tiles. The anonymous session is restored before the app signs in, so a returning visitor stays the same user and keeps their bookings.
 - **Deploying.** Register a web app (`firebase apps:create WEB "Gather Web" --project <project-id>`), pass its id to `tool/write_firebase_config.sh`, then:
 
   ```sh
   tool/deploy_web.sh [account]
   ```
 
-  The script builds with `GATHER_BACKEND=firebase` and only the web settings, then deploys Hosting only. `firebase.json` serves `build/web` with a single page rewrite, `no-cache` on HTML, JavaScript and JSON so a new release is picked up straight away, and a day's cache on images, fonts and wasm.
+  The script builds with `GATHER_BACKEND=firebase` and only the web settings, then deploys Hosting only.
+- **Caching.** The web build has no caching service worker (`--pwa-strategy=none`, and `web/flutter_bootstrap.js` registers none), so a returning visitor gets a new release on their next visit. A browser still holding the worker from an earlier build is served `tool/web/flutter_service_worker.js`, which clears its caches, unregisters itself and reloads the page. `firebase.json` serves `build/web` with a single page rewrite and sends `no-cache` for everything (pages, deep links, JavaScript, JSON), so the browser always revalidates. Images, fonts and wasm get `max-age=300, must-revalidate`, because Flutter's asset names are not content hashed.
 
 CI builds the web target on every push (demo data, no secrets, no deploy).
 
