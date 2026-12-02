@@ -50,6 +50,10 @@ PY
 )"
 
 cd "$root"
-flutter build web --release --dart-define-from-file="$defines"
+# No service worker caching, so a new release reaches returning visitors on
+# their next visit. Browsers holding a worker from an earlier build get one
+# that clears its caches and unregisters itself.
+flutter build web --release --pwa-strategy=none --dart-define-from-file="$defines"
+cp "$root/tool/web/flutter_service_worker.js" "$root/build/web/flutter_service_worker.js"
 firebase deploy --only hosting --project "$project" ${account_args[@]+"${account_args[@]}"}
 echo "Deployed to https://$project.web.app"

@@ -60,7 +60,7 @@ jobs:
       # Builds the demo data version: no Firebase settings or secrets are
       # needed, and nothing is deployed.
       - name: Build web
-        run: flutter build web --release
+        run: flutter build web --release --pwa-strategy=none
 
   firestore-rules:
     name: Firestore rules
