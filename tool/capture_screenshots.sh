@@ -22,7 +22,8 @@ mkdir -p "$out_dir"
       [ -e "$request" ] || continue
       name="$(basename "$request" .request)"
       xcrun simctl io "$udid" screenshot --type=png "$work_dir/$name.png" >/dev/null 2>&1
-      cp "$work_dir/$name.png" "$out_dir/$name.png"
+      # Half resolution keeps the repo light; the README shows them small.
+      sips --resampleHeight 1311 "$work_dir/$name.png" --out "$out_dir/$name.png" >/dev/null
       rm -f "$request"
       echo "captured $name"
     done
