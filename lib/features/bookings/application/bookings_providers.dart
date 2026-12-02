@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 
 import '../../../core/providers/clock_provider.dart';
 import '../../../core/utils/async_value_x.dart';
@@ -72,9 +73,9 @@ final pastBookingsProvider = Provider<AsyncValue<List<BookedEvent>>>((ref) {
 });
 
 /// Total tickets the member holds for one event.
-final ticketsForEventProvider = Provider.family<int, String>((ref, eventId) {
-  final bookings = ref.watch(bookingsProvider).value ?? const <Booking>[];
-  return bookings
-      .where((booking) => booking.eventId == eventId)
-      .fold(0, (total, booking) => total + booking.quantity);
-});
+ProviderListenable<int> ticketsForEventProvider(String eventId) =>
+    bookingsProvider.select(
+      (bookings) => (bookings.value ?? const <Booking>[])
+          .where((booking) => booking.eventId == eventId)
+          .fold(0, (total, booking) => total + booking.quantity),
+    );

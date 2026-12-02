@@ -63,13 +63,25 @@ class BookingTicket extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            formatDayAndTime(event.startsAt).toUpperCase(),
-                            style: context.text.labelSmall?.copyWith(
-                              color: isPast
-                                  ? colors.onSurfaceVariant
-                                  : colors.primary,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  formatDayAndTime(
+                                    event.startsAt,
+                                  ).toUpperCase(),
+                                  style: context.text.labelSmall?.copyWith(
+                                    color: isPast
+                                        ? colors.onSurfaceVariant
+                                        : colors.primary,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: Insets.sm),
+                              _StatusPill(isPast: isPast),
+                            ],
                           ),
                           const SizedBox(height: Insets.xs),
                           Text(
@@ -103,32 +115,24 @@ class BookingTicket extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
                   child: Row(
                     children: [
-                      _StubField(label: 'REF', value: booking.id),
-                      const SizedBox(width: Insets.xl),
-                      _StubField(
-                        label: 'TICKETS',
-                        value: '${booking.quantity}',
+                      Expanded(
+                        flex: 3,
+                        child: _StubField(label: 'REF', value: booking.id),
                       ),
-                      const SizedBox(width: Insets.xl),
-                      _StubField(
-                        label: 'PAID',
-                        value: formatPrice(booking.totalPence),
-                      ),
-                      const Spacer(),
-                      if (isPast)
-                        Pill(
-                          label: 'Attended',
-                          icon: Icons.history_rounded,
-                          background: colors.surfaceContainerHigh,
-                          foreground: colors.onSurfaceVariant,
-                        )
-                      else
-                        Pill(
-                          label: 'Confirmed',
-                          icon: Icons.check_circle_rounded,
-                          background: context.palette.successContainer,
-                          foreground: context.palette.onSuccessContainer,
+                      Expanded(
+                        flex: 2,
+                        child: _StubField(
+                          label: 'TICKETS',
+                          value: '${booking.quantity}',
                         ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: _StubField(
+                          label: 'PAID',
+                          value: formatPrice(booking.totalPence),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -160,8 +164,34 @@ class _StubField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Insets.xxs),
-        Text(value, style: context.text.titleSmall),
+        Text(
+          value,
+          style: context.text.titleSmall,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ],
     );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.isPast});
+
+  final bool isPast;
+
+  @override
+  Widget build(BuildContext context) {
+    return isPast
+        ? Pill(
+            label: 'Attended',
+            background: context.colors.surfaceContainerHigh,
+            foreground: context.colors.onSurfaceVariant,
+          )
+        : Pill(
+            label: 'Confirmed',
+            background: context.palette.successContainer,
+            foreground: context.palette.onSuccessContainer,
+          );
   }
 }

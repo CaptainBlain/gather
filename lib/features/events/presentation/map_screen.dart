@@ -222,20 +222,32 @@ class _MapHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Semantics(
-                header: true,
-                child: Text('Events near you', style: context.text.titleLarge),
-              ),
-              const SizedBox(width: Insets.sm),
-              Text(
-                '$count on the map',
-                style: context.text.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
+          Padding(
+            padding: const EdgeInsets.only(right: Insets.lg),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      'Events near you',
+                      style: context.text.titleLarge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: Insets.sm),
+                Text(
+                  '$count events',
+                  style: context.text.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
           SizedBox(
             height: Sizes.stepper,

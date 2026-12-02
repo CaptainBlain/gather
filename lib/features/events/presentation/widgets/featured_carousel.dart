@@ -104,17 +104,16 @@ class _FeaturedCard extends StatelessWidget {
                   Hero(
                     tag: heroTag,
                     child: ClipRect(
-                      child: OverflowBox(
-                        maxWidth: double.infinity,
-                        child: FractionallySizedBox(
-                          widthFactor: 1.2,
-                          child: Transform.translate(
-                            offset: Offset(parallax * Insets.xxxl, 0),
-                            child: EventArtwork(
-                              category: event.category,
-                              seed: event.id,
-                              showScrim: true,
-                            ),
+                      // The artwork is drawn slightly oversized so it can
+                      // drift against the card edges as the carousel moves.
+                      child: Transform.translate(
+                        offset: Offset(parallax * Insets.xl, 0),
+                        child: Transform.scale(
+                          scale: 1.2,
+                          child: EventArtwork(
+                            category: event.category,
+                            seed: event.id,
+                            showScrim: true,
                           ),
                         ),
                       ),

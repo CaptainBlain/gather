@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 
 import '../../../core/providers/clock_provider.dart';
 import '../data/events_repository.dart';
@@ -16,16 +17,22 @@ final eventsProvider = StreamProvider<List<Event>>(
   (ref) => ref.watch(eventsRepositoryProvider).watchEvents(),
 );
 
-/// A single event by id, taken from [eventsProvider] so it is available
-/// straight away when opened from a list. Holds `null` if there is no match.
-final eventProvider = Provider.family<AsyncValue<Event?>, String>((ref, id) {
-  return ref.watch(eventsProvider).whenData((events) {
-    for (final event in events) {
-      if (event.id == id) return event;
-    }
-    return null;
-  });
-});
+/// A single event by id, read straight from [eventsProvider] so it is
+/// available immediately when opened from a list. Holds `null` if there is
+/// no match.
+///
+/// This is a `select` rather than a provider family so screens that sit
+/// underneath another route stay in step without scheduling their own
+/// rebuilds (see `GatherApp`).
+ProviderListenable<AsyncValue<Event?>> eventProvider(String id) =>
+    eventsProvider.select(
+      (events) => events.whenData((list) {
+        for (final event in list) {
+          if (event.id == id) return event;
+        }
+        return null;
+      }),
+    );
 
 /// Events that have not finished yet.
 final upcomingEventsProvider = Provider<AsyncValue<List<Event>>>((ref) {
