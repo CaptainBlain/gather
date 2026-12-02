@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// Security rules for Gather.
+//
+// events/{eventId}   Readable by any signed in member. Members cannot edit
+//                    events, with one narrow exception: the place count may
+//                    go up by exactly the tickets of a booking the same
+//                    member creates in the same write (a booking transaction).
+// bookings/{id}      Readable only by their owner, created only by their
+//                    owner with validated fields, never edited or deleted
+//                    from the app.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function bookingPath(bookingId) {
+      return /databases/$(database)/documents/bookings/$(bookingId);
+    }
+
+    function eventPath(eventId) {
+      return /databases/$(database)/documents/events/$(eventId);
+    }
+
+    match /events/{eventId} {
+      allow read: if signedIn();
+
+      // Reserving places: only spotsTaken and lastBookingId may change, the
+      // named booking must be new in this write, belong to the caller, be
+      // for this event, and match the increase exactly. Capacity is never
+      // exceeded.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['spotsTaken', 'lastBookingId'])
+        && request.resource.data.lastBookingId is string
+        && !exists(bookingPath(request.resource.data.lastBookingId))
+        && existsAfter(bookingPath(request.resource.data.lastBookingId))
+        && getAfter(bookingPath(request.resource.data.lastBookingId)).data.userId
+             == request.auth.uid
+        && getAfter(bookingPath(request.resource.data.lastBookingId)).data.eventId
+             == eventId
+        && request.resource.data.spotsTaken == resource.data.spotsTaken
+             + getAfter(bookingPath(request.resource.data.lastBookingId)).data.tickets
+        && request.resource.data.spotsTaken <= resource.data.capacity;
+
+      allow create, delete: if false;
+    }
+
+    match /bookings/{bookingId} {
+      function isValidBooking(data) {
+        return data.keys().hasOnly(
+                 ['userId', 'eventId', 'tickets', 'totalPence',
+                  'paymentReference', 'createdAt'])
+          && data.keys().hasAll(
+                 ['userId', 'eventId', 'tickets', 'totalPence',
+                  'paymentReference', 'createdAt'])
+          && data.userId == request.auth.uid
+          && data.eventId is string
+          && data.tickets is int
+          && data.tickets >= 1
+          && data.tickets <= 4
+          && data.totalPence is int
+          && data.paymentReference is string
+          && data.paymentReference.size() <= 100
+          && data.createdAt is timestamp
+          && data.createdAt == request.time;
+      }
+
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+
+      // A booking must come with the matching place reservation on its
+      // event in the same write, and its total must match the price.
+      allow create: if signedIn()
+        && isValidBooking(request.resource.data)
+        && exists(eventPath(request.resource.data.eventId))
+        && request.resource.data.totalPence
+             == get(eventPath(request.resource.data.eventId)).data.pricePence
+                * request.resource.data.tickets
+        && getAfter(eventPath(request.resource.data.eventId)).data.lastBookingId
+             == bookingId;
+
+      allow update, delete: if false;
+    }
+  }
+}

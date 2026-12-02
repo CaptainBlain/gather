@@ -1,0 +1,14 @@
+{
+  "name": "gather-firestore",
+  "private": true,
+  "type": "module",
+  "description": "Security rules tests and seeding for Gather's Cloud Firestore.",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-gather --config ../firebase.json \"node --test rules.test.mjs\"",
+    "seed": "node seed.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0"
+  }
+}
