@@ -24,6 +24,9 @@ abstract final class FirebaseConfig {
     'FIREBASE_ANDROID_API_KEY',
   );
   static const androidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
+  static const webApiKey = String.fromEnvironment('FIREBASE_WEB_API_KEY');
+  static const webAppId = String.fromEnvironment('FIREBASE_WEB_APP_ID');
+  static const authDomain = String.fromEnvironment('FIREBASE_AUTH_DOMAIN');
 
   /// Connect to the local Firebase emulators instead of a real project.
   static const useEmulator = bool.fromEnvironment('FIREBASE_EMULATOR');
@@ -44,7 +47,9 @@ abstract final class FirebaseConfig {
       // The emulators accept any well formed values.
       return FirebaseOptions(
         apiKey: 'demo-api-key',
-        appId: defaultTargetPlatform == TargetPlatform.android
+        appId: kIsWeb
+            ? '1:1:web:1'
+            : defaultTargetPlatform == TargetPlatform.android
             ? '1:1:android:1'
             : '1:1:ios:1',
         messagingSenderId: '1',
@@ -53,13 +58,18 @@ abstract final class FirebaseConfig {
       );
     }
 
-    final (apiKey, appId) = switch (defaultTargetPlatform) {
-      TargetPlatform.iOS => (iosApiKey, iosAppId),
-      TargetPlatform.android => (androidApiKey, androidAppId),
-      final platform => throw UnsupportedError(
-        'Gather supports Firebase on iOS and Android, not $platform.',
-      ),
-    };
+    // Check for the web first: in a browser defaultTargetPlatform reports
+    // the visitor's operating system.
+    final (apiKey, appId) = kIsWeb
+        ? (webApiKey, webAppId)
+        : switch (defaultTargetPlatform) {
+            TargetPlatform.iOS => (iosApiKey, iosAppId),
+            TargetPlatform.android => (androidApiKey, androidAppId),
+            final platform => throw UnsupportedError(
+              'Gather supports Firebase on iOS, Android and the web, not '
+              '$platform.',
+            ),
+          };
     if (projectId.isEmpty || apiKey.isEmpty || appId.isEmpty) {
       throw StateError(
         'Firebase is not configured. Run with '
@@ -73,7 +83,8 @@ abstract final class FirebaseConfig {
       messagingSenderId: messagingSenderId,
       projectId: projectId,
       storageBucket: storageBucket,
-      iosBundleId: iosBundleId,
+      authDomain: kIsWeb && authDomain.isNotEmpty ? authDomain : null,
+      iosBundleId: kIsWeb ? null : iosBundleId,
     );
   }
 }

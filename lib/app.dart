@@ -1,18 +1,28 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/phone_frame.dart';
 import 'features/bookings/application/bookings_providers.dart';
 import 'features/events/application/events_providers.dart';
 import 'features/profile/application/profile_providers.dart';
 
 class GatherApp extends ConsumerWidget {
-  const GatherApp({this.useGoogleFonts = true, super.key});
+  const GatherApp({
+    this.useGoogleFonts = true,
+    this.phoneFrame = kIsWeb,
+    super.key,
+  });
 
   /// Tests switch this off so fonts are never fetched over the network.
   final bool useGoogleFonts;
+
+  /// Show the app in a phone width column on wide windows. On by default in
+  /// the browser, where a desktop window is far wider than the design.
+  final bool phoneFrame;
 
   static final _sharedState = <ProviderListenable<Object?>>[
     filteredEventsProvider,
@@ -41,6 +51,8 @@ class GatherApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(useGoogleFonts: useGoogleFonts),
       themeMode: themeMode,
       routerConfig: router,
+      builder: (context, child) =>
+          PhoneFrame(enabled: phoneFrame, child: child ?? const SizedBox()),
     );
   }
 }

@@ -25,7 +25,11 @@ Future<List<Override>> firebaseOverrides() async {
     await auth.useAuthEmulator(FirebaseConfig.emulatorHost, 9199);
   }
 
-  if (auth.currentUser == null) {
+  // On the web the saved session is restored asynchronously, so currentUser
+  // can still be null here. Waiting for the first auth state keeps a
+  // returning visitor on the same anonymous user, and their bookings.
+  final user = auth.currentUser ?? await auth.authStateChanges().first;
+  if (user == null) {
     try {
       await auth.signInAnonymously();
     } on FirebaseAuthException catch (error) {

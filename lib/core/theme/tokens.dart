@@ -59,6 +59,19 @@ abstract final class Sizes {
   static const double bottomCard = 132;
   static const double ticketStub = 72;
   static const double ticketThumbnail = 72;
+
+  /// The phone width column the app sits in on wide browser windows.
+  static const double phoneFrameWidth = 412;
+  static const double phoneFrameMaxHeight = 900;
+
+  /// Desktop windows at least this wide and this tall show the app in the
+  /// phone column. Landscape phones are far shorter.
+  static const double phoneFrameBreakpoint = 720;
+  static const double phoneFrameMinWindowHeight = 560;
+
+  /// Windows at least this wide also show the introduction beside it.
+  static const double phoneFrameIntroBreakpoint = 1080;
+  static const double phoneFrameIntroWidth = 360;
 }
 
 /// Animation timings and curves, kept in one place so motion feels consistent.

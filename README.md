@@ -6,6 +6,8 @@
 
 Gather is a community and lifestyle events app built in Flutter. Members discover local run clubs, supper clubs, book clubs, climbing socials, pottery classes, comedy nights and family days across London, Manchester, Bristol and Birmingham, see them on a map, book a place in a few taps and keep track of their tickets. It is built the way a production app should be: a feature first architecture with clear seams for a real backend, a hand built design system, careful motion and accessibility, and a test suite that runs in CI on every push.
 
+**[Try it in your browser](https://bls-gather-showcase.web.app)**: the web build, live on Cloud Firestore. See [Web](#web).
+
 ## Screenshots
 
 Light mode: Discover, event detail, choosing tickets, test payment, booking confirmed, Bookings, Map and Profile.
@@ -35,6 +37,12 @@ Dark mode, designed as its own palette rather than an inversion.
 </p>
 
 Captured on an iPhone 17 Pro simulator by `tool/capture_screenshots.sh`, which drives the app with an integration test.
+
+In a desktop browser the app sits in a phone width column beside a short introduction.
+
+<p>
+  <img src="docs/screenshots/web-desktop.png" alt="Gather in a desktop browser" width="720">
+</p>
 
 ## Features
 
@@ -91,6 +99,7 @@ A few decisions worth calling out:
 | Backend | Cloud Firestore and Firebase Auth (anonymous, upgradable to email), optional |
 | Navigation | go_router with a stateful shell route for the bottom navigation |
 | Maps | flutter_map with OpenStreetMap tiles and latlong2 |
+| Web | Flutter web on Firebase Hosting |
 | Type | google_fonts (Fraunces and Plus Jakarta Sans) |
 | Formatting | intl |
 | Quality | flutter_lints plus stricter analyzer settings, flutter_test, GitHub Actions |
@@ -132,11 +141,11 @@ The app runs on bundled demo data by default (`GATHER_BACKEND=memory`), so it ne
 
 **Running against your own project**
 
-1. Create a Firebase project with Cloud Firestore, register an iOS app and an Android app (`com.brasslanternstudios.gather`), and enable the **Anonymous** and **Email/Password** sign in providers under Authentication.
+1. Create a Firebase project with Cloud Firestore, register an iOS app and an Android app (`com.brasslanternstudios.gather`), plus a web app if you want the browser build, and enable the **Anonymous** and **Email/Password** sign in providers under Authentication.
 2. Write the local config (git ignored) from your registered apps:
 
    ```sh
-   tool/write_firebase_config.sh <project-id> <ios-app-id> <android-app-id>
+   tool/write_firebase_config.sh <project-id> <ios-app-id> <android-app-id> [web-app-id] [account]
    ```
 
    or copy `config/firebase.example.json` to `config/firebase.local.json` and fill it in.
@@ -174,6 +183,28 @@ firebase emulators:exec --only firestore,auth --project demo-gather \
   "node firestore/seed.mjs --emulator && flutter test integration_test/firebase_flow_test.dart -d <device> --dart-define-from-file=config/firebase.emulator.json"
 ```
 
+## Web
+
+The same app builds for the browser. Live demo: **https://bls-gather-showcase.web.app**, hosted on Firebase Hosting and reading Cloud Firestore, with visitors signed in anonymously as on mobile.
+
+```sh
+flutter run -d chrome                     # demo data, no setup
+flutter run -d chrome --dart-define-from-file=config/firebase.local.json
+```
+
+- **Layout.** On a desktop window (at least 720 by 560, driven by a mouse or trackpad) the app sits in a phone width column (`PhoneFrame` in `lib/core/widgets`) on a soft backdrop, with a short introduction beside it on wide screens. The app below sees a phone sized `MediaQuery`, so sheets and snack bars stay inside the column, and any keyboard or notch inset is passed through where it overlaps the column. Phones in either orientation, touch tablets and small windows get the app edge to edge.
+- **Platform differences.** Haptics are a no-op in the browser, the first frame waits up to 4 seconds for the brand fonts so chips are measured with the right face, and the map uses the same OpenStreetMap tiles. The anonymous session is restored before the app signs in, so a returning visitor stays the same user and keeps their bookings.
+- **Deploying.** Register a web app (`firebase apps:create WEB "Gather Web" --project <project-id>`), pass its id to `tool/write_firebase_config.sh`, then:
+
+  ```sh
+  tool/deploy_web.sh [account]
+  ```
+
+  The script builds with `GATHER_BACKEND=firebase` and only the web settings, then deploys Hosting only.
+- **Caching.** The web build has no caching service worker (`--pwa-strategy=none`, and `web/flutter_bootstrap.js` registers none), so a returning visitor gets a new release on their next visit. A browser still holding the worker from an earlier build is served `tool/web/flutter_service_worker.js`, which clears its caches, unregisters itself and reloads the page. `firebase.json` serves `build/web` with a single page rewrite and sends `no-cache` for everything (pages, deep links, JavaScript, JSON), so the browser always revalidates. Images, fonts and wasm get `max-age=300, must-revalidate`, because Flutter's asset names are not content hashed.
+
+CI builds the web target on every push (demo data, no secrets, no deploy).
+
 ## Testing
 
 ```sh
@@ -190,7 +221,7 @@ The suite covers:
 - **Security rules tests** (`firestore/rules.test.mjs`) that run against the Firestore emulator: reading, editing and booking as owners, other members and signed out visitors. Run them with `cd firestore && npm install && npm test` (needs Java and the Firebase CLI).
 - **Widget tests** for every main screen: filtering Discover by category and search, event detail states, the full booking journey from Discover into Bookings, the Bookings tabs, map markers and the selected event card, and the Profile settings. The Discover test also runs Flutter's tap target and labelling guidelines.
 
-CI runs formatting, analysis and tests on every push and pull request (`.github/workflows/ci.yml`).
+CI runs formatting, analysis, tests, a web build and the rules tests on every push and pull request (`.github/workflows/ci.yml`).
 
 ### Screenshots
 
