@@ -57,6 +57,8 @@ abstract final class Sizes {
   static const double maxContentWidth = 640;
   static const double navigationBar = 72;
   static const double bottomCard = 132;
+  static const double ticketStub = 72;
+  static const double ticketThumbnail = 72;
 }
 
 /// Animation timings and curves, kept in one place so motion feels consistent.
