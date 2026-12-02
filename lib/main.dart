@@ -7,6 +7,6 @@ import 'bootstrap.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final overrides = await demoOverrides(bundle: rootBundle);
+  final overrides = await appOverrides(bundle: rootBundle);
   runApp(ProviderScope(overrides: overrides, child: const GatherApp()));
 }

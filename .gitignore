@@ -43,3 +43,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase configuration stays out of the public repo.
+config/firebase.local.json
+lib/firebase_options.dart
+ios/Runner/GoogleService-Info.plist
+android/app/google-services.json
+.firebaserc
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+firestore/node_modules/

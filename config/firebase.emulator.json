@@ -1,0 +1,4 @@
+{
+  "GATHER_BACKEND": "firebase",
+  "FIREBASE_EMULATOR": "true"
+}

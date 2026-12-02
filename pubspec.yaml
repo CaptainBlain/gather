@@ -8,6 +8,11 @@ environment:
   flutter: 3.32.5
 
 dependencies:
+  # FlutterFire is pinned to the last release train whose iOS plugins build
+  # on Flutter 3.32 (later ones need the newer engine's scene lifecycle API).
+  cloud_firestore: 6.2.0
+  firebase_auth: 6.2.0
+  firebase_core: 4.6.0
   flutter:
     sdk: flutter
   flutter_map: ^8.3.2
