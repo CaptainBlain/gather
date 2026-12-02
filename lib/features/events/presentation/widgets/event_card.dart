@@ -89,6 +89,7 @@ class EventCard extends StatelessWidget {
                     ),
                     const SizedBox(height: Insets.xs),
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
                           Icons.place_outlined,
@@ -102,7 +103,7 @@ class EventCard extends StatelessWidget {
                             style: context.text.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
