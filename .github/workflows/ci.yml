@@ -38,6 +38,30 @@ jobs:
       - name: Test
         run: flutter test
 
+  web-build:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.32.5
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Builds the demo data version: no Firebase settings or secrets are
+      # needed, and nothing is deployed.
+      - name: Build web
+        run: flutter build web --release
+
   firestore-rules:
     name: Firestore rules
     runs-on: ubuntu-latest
