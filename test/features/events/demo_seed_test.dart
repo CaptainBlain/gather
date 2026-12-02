@@ -57,7 +57,7 @@ void main() {
 
   test('copy contains no em or en dashes', () {
     final raw = File(DemoSeed.assetPath).readAsStringSync();
-    expect(raw.contains('—'), isFalse);
-    expect(raw.contains('–'), isFalse);
+    expect(raw.contains('\u2014'), isFalse);
+    expect(raw.contains('\u2013'), isFalse);
   });
 }
