@@ -1,182 +1,212 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
+import 'app_colors.dart';
+import 'app_palette.dart';
+import 'app_typography.dart';
 import 'tokens.dart';
 
-/// Builds the Gather light and dark themes.
-///
-/// The palette is warm: a terracotta primary, a deep teal secondary and
-/// cream tinted surfaces. Headings use Fraunces and body copy uses Inter.
-/// Pass `useGoogleFonts: false` in tests so no fonts are fetched over the
-/// network.
+/// Assembles [ThemeData] from the colour, type and shape tokens.
 abstract final class AppTheme {
-  static const Color seed = Color(0xFFD2603A);
-
   static ThemeData light({bool useGoogleFonts = true}) =>
-      _build(_lightScheme, useGoogleFonts: useGoogleFonts);
+      _build(AppColors.light, AppPalette.light, useGoogleFonts: useGoogleFonts);
 
   static ThemeData dark({bool useGoogleFonts = true}) =>
-      _build(_darkScheme, useGoogleFonts: useGoogleFonts);
+      _build(AppColors.dark, AppPalette.dark, useGoogleFonts: useGoogleFonts);
 
-  static final ColorScheme _lightScheme =
-      ColorScheme.fromSeed(
-        seedColor: seed,
-        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-      ).copyWith(
-        secondary: const Color(0xFF1F6F6B),
-        onSecondary: Colors.white,
-        secondaryContainer: const Color(0xFFCDEBE6),
-        onSecondaryContainer: const Color(0xFF0B3B38),
-        surface: const Color(0xFFFFFBF7),
-        surfaceContainerLowest: Colors.white,
-        surfaceContainerLow: const Color(0xFFFCF4EE),
-        surfaceContainer: const Color(0xFFF7EDE5),
-        surfaceContainerHigh: const Color(0xFFF2E6DD),
-        surfaceContainerHighest: const Color(0xFFECDFD5),
-      );
-
-  static final ColorScheme _darkScheme =
-      ColorScheme.fromSeed(
-        seedColor: seed,
-        brightness: Brightness.dark,
-        dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
-      ).copyWith(
-        secondary: const Color(0xFF8FD3CB),
-        onSecondary: const Color(0xFF003733),
-        secondaryContainer: const Color(0xFF1F504C),
-        onSecondaryContainer: const Color(0xFFCDEBE6),
-        surface: const Color(0xFF17120F),
-        surfaceContainerLowest: const Color(0xFF110D0B),
-        surfaceContainerLow: const Color(0xFF1F1916),
-        surfaceContainer: const Color(0xFF241D1A),
-        surfaceContainerHigh: const Color(0xFF2E2724),
-        surfaceContainerHighest: const Color(0xFF39322E),
-      );
-
-  static TextTheme _textTheme(TextTheme base, {required bool useGoogleFonts}) {
-    final tuned = base.copyWith(
-      displaySmall: base.displaySmall?.copyWith(fontWeight: FontWeight.w600),
-      headlineMedium: base.headlineMedium?.copyWith(
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.5,
-      ),
-      headlineSmall: base.headlineSmall?.copyWith(
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.25,
-      ),
-      titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-      titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-      labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-    );
-    if (!useGoogleFonts) return tuned;
-
-    final body = GoogleFonts.interTextTheme(tuned);
-    TextStyle? display(TextStyle? style) =>
-        style == null ? null : GoogleFonts.fraunces(textStyle: style);
-    return body.copyWith(
-      displayLarge: display(tuned.displayLarge),
-      displayMedium: display(tuned.displayMedium),
-      displaySmall: display(tuned.displaySmall),
-      headlineLarge: display(tuned.headlineLarge),
-      headlineMedium: display(tuned.headlineMedium),
-      headlineSmall: display(tuned.headlineSmall),
-    );
-  }
-
-  static ThemeData _build(ColorScheme scheme, {required bool useGoogleFonts}) {
-    final base = ThemeData(colorScheme: scheme, useMaterial3: true);
-    final textTheme = _textTheme(
-      base.textTheme,
+  static ThemeData _build(
+    ColorScheme scheme,
+    AppPalette palette, {
+    required bool useGoogleFonts,
+  }) {
+    final text = AppTypography.textTheme(
+      scheme.onSurface,
       useGoogleFonts: useGoogleFonts,
     );
 
-    return base.copyWith(
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      textTheme: text,
       scaffoldBackgroundColor: scheme.surface,
-      textTheme: textTheme,
+      extensions: [palette],
+      splashFactory: InkSparkle.splashFactory,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
+        elevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.titleLarge?.copyWith(color: scheme.onSurface),
+        titleTextStyle: text.titleLarge,
       ),
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
-        color: scheme.surfaceContainerLow,
+        color: scheme.surfaceContainerLowest,
         shape: RoundedRectangleBorder(
           borderRadius: Radii.lgAll,
-          side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+          side: BorderSide(color: scheme.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
         side: BorderSide(color: scheme.outlineVariant),
-        backgroundColor: scheme.surface,
-        selectedColor: scheme.primaryContainer,
-        labelStyle: textTheme.labelLarge,
-        padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+        backgroundColor: scheme.surfaceContainerLowest,
+        selectedColor: scheme.inverseSurface,
+        secondarySelectedColor: scheme.inverseSurface,
+        checkmarkColor: scheme.onInverseSurface,
+        labelStyle: text.labelLarge,
+        secondaryLabelStyle: text.labelLarge?.copyWith(
+          color: scheme.onInverseSurface,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Insets.sm,
+          vertical: Insets.sm,
+        ),
+        showCheckmark: false,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 52),
+          minimumSize: const Size(Sizes.tapTarget, Sizes.stepper),
+          padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
           shape: const StadiumBorder(),
-          textStyle: textTheme.labelLarge?.copyWith(fontSize: 16),
+          textStyle: text.titleMedium,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, 52),
+          minimumSize: const Size(Sizes.tapTarget, Sizes.stepper),
+          padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
           shape: const StadiumBorder(),
-          textStyle: textTheme.labelLarge?.copyWith(fontSize: 16),
+          side: BorderSide(color: scheme.outlineVariant),
+          foregroundColor: scheme.onSurface,
+          textStyle: text.titleMedium,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(Sizes.tapTarget, Sizes.tapTarget),
+          textStyle: text.labelLarge,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(Sizes.tapTarget, Sizes.tapTarget),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surfaceContainerHigh,
+        hintStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+        prefixIconColor: scheme.onSurfaceVariant,
+        suffixIconColor: scheme.onSurfaceVariant,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: Insets.lg,
-          vertical: Insets.md,
+          vertical: Insets.lg,
         ),
         border: const OutlineInputBorder(
-          borderRadius: Radii.xlAll,
+          borderRadius: Radii.pillAll,
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: Radii.pillAll,
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: Radii.xlAll,
+          borderRadius: Radii.pillAll,
           borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surfaceContainerLow,
+        backgroundColor: scheme.surfaceContainerLowest,
         indicatorColor: scheme.primaryContainer,
         surfaceTintColor: Colors.transparent,
-        labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
+        elevation: 0,
+        height: Sizes.navigationBar,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: Sizes.iconLg,
+            color: states.contains(WidgetState.selected)
+                ? scheme.onPrimaryContainer
+                : scheme.onSurfaceVariant,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => text.labelMedium?.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? scheme.onSurface
+                : scheme.onSurfaceVariant,
+          ),
+        ),
       ),
       tabBarTheme: TabBarThemeData(
-        labelStyle: textTheme.labelLarge,
-        unselectedLabelStyle: textTheme.labelLarge,
+        labelStyle: text.labelLarge,
+        unselectedLabelStyle: text.labelLarge,
+        labelColor: scheme.onInverseSurface,
+        unselectedLabelColor: scheme.onSurfaceVariant,
         indicatorSize: TabBarIndicatorSize.tab,
-        dividerColor: scheme.outlineVariant.withValues(alpha: 0.5),
+        indicator: BoxDecoration(
+          color: scheme.inverseSurface,
+          borderRadius: Radii.pillAll,
+        ),
+        dividerColor: Colors.transparent,
+        splashBorderRadius: Radii.pillAll,
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: scheme.primaryContainer,
+          selectedForegroundColor: scheme.onPrimaryContainer,
+          textStyle: text.labelLarge,
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        trackOutlineColor: WidgetStatePropertyAll(scheme.outlineVariant),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: scheme.primary,
+        linearTrackColor: scheme.surfaceContainerHighest,
+        linearMinHeight: Sizes.progressBar,
+        borderRadius: Radii.pillAll,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surfaceContainerLow,
         showDragHandle: true,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl)),
         ),
       ),
-      snackBarTheme: const SnackBarThemeData(
+      snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: Radii.mdAll),
+        backgroundColor: scheme.inverseSurface,
+        contentTextStyle: text.bodyMedium?.copyWith(
+          color: scheme.onInverseSurface,
+        ),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.mdAll),
       ),
-      listTileTheme: const ListTileThemeData(
-        contentPadding: EdgeInsets.symmetric(horizontal: Insets.lg),
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+        minTileHeight: Sizes.stepper,
+        titleTextStyle: text.titleSmall,
+        subtitleTextStyle: text.bodySmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+        iconColor: scheme.onSurfaceVariant,
       ),
       dividerTheme: DividerThemeData(
-        color: scheme.outlineVariant.withValues(alpha: 0.5),
+        color: scheme.outlineVariant,
         space: 1,
+        thickness: 1,
       ),
     );
   }
