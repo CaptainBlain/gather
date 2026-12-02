@@ -168,31 +168,37 @@ class _SceneArtworkPainter extends CustomPainter {
     final h = size.height;
     final longest = math.max(w, h);
 
+    // The pattern stays in the sky, above the hills.
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTWH(0, 0, w, h * 0.62));
     _paintPattern(canvas, size, longest);
+    canvas.restore();
 
-    // Sun disc with a soft halo, placed in the upper left two thirds so it
-    // stays clear of the category mark.
+    // A small sun with a wide, soft halo, kept clear of the corners where
+    // badges and buttons sit.
     final sun = Offset(
-      w * (0.18 + random.nextDouble() * 0.4),
-      h * (0.2 + random.nextDouble() * 0.18),
+      w * (0.3 + random.nextDouble() * 0.3),
+      h * (0.22 + random.nextDouble() * 0.14),
     );
-    final sunRadius = longest * (0.14 + random.nextDouble() * 0.06);
+    final sunRadius = longest * (0.08 + random.nextDouble() * 0.035);
+    final haloRadius = sunRadius * 3.2;
     canvas
       ..drawCircle(
         sun,
-        sunRadius * 2.4,
+        haloRadius,
         Paint()
           ..shader = RadialGradient(
             colors: [
               Colors.white.withValues(alpha: Opacities.soft),
               Colors.white.withValues(alpha: 0),
             ],
-          ).createShader(Rect.fromCircle(center: sun, radius: sunRadius * 2.4)),
+          ).createShader(Rect.fromCircle(center: sun, radius: haloRadius)),
       )
       ..drawCircle(
         sun,
         sunRadius,
-        Paint()..color = Colors.white.withValues(alpha: Opacities.soft),
+        Paint()..color = Colors.white.withValues(alpha: Opacities.medium),
       );
 
     // Three layers of rolling hills, lighter at the back and deeper at the

@@ -1,6 +1,6 @@
 # Gather
 
-[![CI](https://github.com/OWNER/gather/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/gather/actions/workflows/ci.yml)
+[![CI](https://github.com/CaptainBlain/gather/actions/workflows/ci.yml/badge.svg)](https://github.com/CaptainBlain/gather/actions/workflows/ci.yml)
 ![Flutter 3.32.5](https://img.shields.io/badge/Flutter-3.32.5-02569B)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
@@ -8,13 +8,33 @@ Gather is a community and lifestyle events app built in Flutter. Members discove
 
 ## Screenshots
 
-| Discover | Event detail | Booking | Bookings |
-| --- | --- | --- | --- |
-| ![Discover](docs/screenshots/discover.png) | ![Event detail](docs/screenshots/event-detail.png) | ![Booking](docs/screenshots/booking.png) | ![Bookings](docs/screenshots/bookings.png) |
+Light mode: Discover, event detail, choosing tickets, test payment, booking confirmed, Bookings, Map and Profile.
 
-| Map | Profile | Discover (dark) | Event detail (dark) |
-| --- | --- | --- | --- |
-| ![Map](docs/screenshots/map.png) | ![Profile](docs/screenshots/profile.png) | ![Discover in dark mode](docs/screenshots/discover-dark.png) | ![Event detail in dark mode](docs/screenshots/event-detail-dark.png) |
+<p>
+  <img src="docs/screenshots/discover.png" alt="Discover" width="180">
+  <img src="docs/screenshots/event-detail.png" alt="Event detail" width="180">
+  <img src="docs/screenshots/booking-tickets.png" alt="Choosing tickets" width="180">
+  <img src="docs/screenshots/booking-payment.png" alt="Test payment" width="180">
+  <img src="docs/screenshots/booking-success.png" alt="Booking confirmed" width="180">
+  <img src="docs/screenshots/bookings.png" alt="Bookings" width="180">
+  <img src="docs/screenshots/map.png" alt="Map" width="180">
+  <img src="docs/screenshots/profile.png" alt="Profile" width="180">
+</p>
+
+Dark mode, designed as its own palette rather than an inversion.
+
+<p>
+  <img src="docs/screenshots/discover-dark.png" alt="Discover in dark mode" width="180">
+  <img src="docs/screenshots/event-detail-dark.png" alt="Event detail in dark mode" width="180">
+  <img src="docs/screenshots/booking-tickets-dark.png" alt="Choosing tickets in dark mode" width="180">
+  <img src="docs/screenshots/booking-payment-dark.png" alt="Test payment in dark mode" width="180">
+  <img src="docs/screenshots/booking-success-dark.png" alt="Booking confirmed in dark mode" width="180">
+  <img src="docs/screenshots/bookings-dark.png" alt="Bookings in dark mode" width="180">
+  <img src="docs/screenshots/map-dark.png" alt="Map in dark mode" width="180">
+  <img src="docs/screenshots/profile-dark.png" alt="Profile in dark mode" width="180">
+</p>
+
+Captured on an iPhone 17 Pro simulator by `tool/capture_screenshots.sh`, which drives the app with an integration test.
 
 ## Features
 
@@ -97,6 +117,17 @@ The suite covers:
 - **Widget tests** for every main screen: filtering Discover by category and search, event detail states, the full booking journey from Discover into Bookings, the Bookings tabs, map markers and the selected event card, and the Profile settings. The Discover test also runs Flutter's tap target and labelling guidelines.
 
 CI runs formatting, analysis and tests on every push and pull request (`.github/workflows/ci.yml`).
+
+### Screenshots
+
+`integration_test/screenshots_test.dart` walks Discover, event detail, the booking flow, Bookings, the map and Profile in light and dark mode. On an iOS simulator:
+
+```sh
+xcrun simctl status_bar <udid> override --time 9:41
+tool/capture_screenshots.sh <udid>
+```
+
+The script answers each capture request with `simctl`, so the images include the status bar, and writes them to `docs/screenshots/`. `flutter drive --driver test_driver/integration_test.dart --target integration_test/screenshots_test.dart` also works on any device, capturing the app window only.
 
 ## Roadmap
 

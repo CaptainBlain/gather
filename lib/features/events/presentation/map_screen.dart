@@ -23,6 +23,25 @@ class _City {
   final double zoom;
 }
 
+/// Calms the standard OpenStreetMap colours in light mode: partly
+/// desaturated with a slight warm cast, so brand pins stand out.
+const List<double> _lightTiles = [
+  0.75, 0.22, 0.03, 0, 6, //
+  0.12, 0.83, 0.03, 0, 2, //
+  0.12, 0.22, 0.6, 0, 0, //
+  0, 0, 0, 1, 0,
+];
+
+/// A designed dark map: tiles are turned to greyscale, inverted and mapped
+/// onto the warm charcoal palette, so land sits near the app surface colour
+/// and labels read as soft warm grey.
+const List<double> _darkTiles = [
+  -0.117, -0.393, -0.04, 0, 170, //
+  -0.106, -0.358, -0.036, 0, 151, //
+  -0.096, -0.322, -0.032, 0, 135, //
+  0, 0, 0, 1, 0,
+];
+
 const _cities = [
   _City('All cities', LatLng(52.6, -1.9), 6.2),
   _City('London', LatLng(51.505, -0.09), 11),
@@ -126,7 +145,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     urlTemplate:
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.brasslanternstudios.gather',
-                    tileBuilder: context.isDark ? darkModeTileBuilder : null,
+                    tileBuilder: (context, tile, _) => ColorFiltered(
+                      colorFilter: ColorFilter.matrix(
+                        context.isDark ? _darkTiles : _lightTiles,
+                      ),
+                      child: tile,
+                    ),
                   ),
                 MarkerLayer(
                   markers: [
@@ -152,6 +176,27 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     ],
                   ),
               ],
+            ),
+          ),
+          // Keeps the status bar legible over busy map tiles.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.paddingOf(context).top + Insets.xxl,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      context.colors.surface.withValues(alpha: Opacities.high),
+                      context.colors.surface.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
           SafeArea(

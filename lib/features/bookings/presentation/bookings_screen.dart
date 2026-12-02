@@ -139,11 +139,14 @@ class _BookingList extends ConsumerWidget {
           Insets.xl,
           Insets.xxl,
         ),
-        itemCount: list.length,
+        // Upcoming bookings end with a prompt to find the next plan.
+        itemCount: isPast ? list.length : list.length + 1,
         separatorBuilder: (_, _) => const SizedBox(height: Insets.lg),
         itemBuilder: (context, index) => FadeSlideIn(
           index: index,
-          child: BookingTicket(item: list[index], isPast: isPast),
+          child: index < list.length
+              ? BookingTicket(item: list[index], isPast: isPast)
+              : const _NextPlanPrompt(),
         ),
       ),
       AsyncError() => const Center(
@@ -168,6 +171,63 @@ class _BookingList extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: refresh,
       child: AnimatedSwitcher(duration: Motion.medium, child: child),
+    );
+  }
+}
+
+class _NextPlanPrompt extends StatelessWidget {
+  const _NextPlanPrompt();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(Insets.xl),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer,
+        borderRadius: Radii.lgAll,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Find your next plan',
+                  style: context.text.headlineSmall?.copyWith(
+                    color: colors.onSecondaryContainer,
+                  ),
+                ),
+                const SizedBox(height: Insets.xs),
+                Text(
+                  'New run clubs, suppers and classes are added every week.',
+                  style: context.text.bodyMedium?.copyWith(
+                    color: colors.onSecondaryContainer,
+                  ),
+                ),
+                const SizedBox(height: Insets.lg),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.secondary,
+                    foregroundColor: colors.onSecondary,
+                  ),
+                  onPressed: () => context.go(Routes.discover),
+                  child: const Text('Discover events'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Insets.lg),
+          Icon(
+            Icons.explore_rounded,
+            size: Sizes.avatarLg,
+            color: colors.onSecondaryContainer.withValues(
+              alpha: Opacities.subtle,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

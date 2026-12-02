@@ -156,25 +156,52 @@ class _StepIndicator extends StatelessWidget {
 
 /// Scrollable step content with a pinned action area at the bottom.
 class _StepLayout extends StatelessWidget {
-  const _StepLayout({required this.children, required this.actions});
+  const _StepLayout({
+    required this.children,
+    required this.actions,
+    this.centred = false,
+  });
 
   final List<Widget> children;
   final Widget actions;
+
+  /// Keeps the first child at the top and centres the rest in the space
+  /// left above the actions, so short steps do not leave a gap at the foot.
+  final bool centred;
+
+  static const _padding = EdgeInsets.fromLTRB(
+    Insets.xl,
+    0,
+    Insets.xl,
+    Insets.xl,
+  );
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              Insets.xl,
-              0,
-              Insets.xl,
-              Insets.xl,
-            ),
-            children: children,
-          ),
+          child: centred
+              ? CustomScrollView(
+                  slivers: [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Padding(
+                        padding: _padding,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            children.first,
+                            const Spacer(),
+                            ...children.skip(1),
+                            const Spacer(flex: 2),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : ListView(padding: _padding, children: children),
         ),
         SafeArea(
           top: false,
@@ -264,13 +291,13 @@ class _TicketsStep extends ConsumerWidget {
         : 'Up to ${BookingFlowController.maxTicketsPerBooking} per booking';
 
     return _StepLayout(
+      centred: true,
       actions: FilledButton(
         onPressed: max < 1 ? null : controller.continueToReview,
         child: const Text('Continue'),
       ),
       children: [
         _EventSummary(event: event),
-        const SizedBox(height: Insets.xxl),
         Text(
           'How many places?',
           style: context.text.headlineMedium,
