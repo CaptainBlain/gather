@@ -64,8 +64,10 @@ abstract final class Sizes {
   static const double phoneFrameWidth = 412;
   static const double phoneFrameMaxHeight = 900;
 
-  /// Windows at least this wide show the app in the phone column.
+  /// Desktop windows at least this wide and this tall show the app in the
+  /// phone column. Landscape phones are far shorter.
   static const double phoneFrameBreakpoint = 720;
+  static const double phoneFrameMinWindowHeight = 560;
 
   /// Windows at least this wide also show the introduction beside it.
   static const double phoneFrameIntroBreakpoint = 1080;

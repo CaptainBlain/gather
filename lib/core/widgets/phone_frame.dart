@@ -2,19 +2,27 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../platform/pointer.dart';
 import '../theme/theme_context.dart';
 import '../theme/tokens.dart';
 
 /// Presents the app in a phone width column on wide windows, such as the web
 /// demo in a desktop browser.
 ///
-/// Narrow windows (phones, or a narrow browser) get the app edge to edge as
-/// usual. On wide ones the app sits in a rounded column on a soft backdrop,
-/// with a short introduction beside it when there is room. The app below
-/// sees a phone sized [MediaQuery], so layouts, sheets and snack bars behave
-/// exactly as they do on a phone and stay inside the column.
+/// The frame is only drawn on a large window driven by a mouse or trackpad.
+/// Phones in either orientation, tablets and narrow or short windows get the
+/// app edge to edge as usual, with their own keyboard insets. On a desktop
+/// window the app sits in a rounded column on a soft backdrop, with a short
+/// introduction beside it when there is room. The app below sees a phone
+/// sized [MediaQuery], so layouts, sheets and snack bars behave as they do on
+/// a phone and stay inside the column.
 class PhoneFrame extends StatelessWidget {
-  const PhoneFrame({required this.child, this.enabled = true, super.key});
+  const PhoneFrame({
+    required this.child,
+    this.enabled = true,
+    this.finePointer,
+    super.key,
+  });
 
   /// The app, usually the router's navigator.
   final Widget child;
@@ -22,10 +30,21 @@ class PhoneFrame extends StatelessWidget {
   /// When false the frame is never drawn, whatever the window size.
   final bool enabled;
 
+  /// Whether the main input is a mouse or trackpad. Read from the browser
+  /// when not given; tests pass it.
+  final bool? finePointer;
+
+  /// Whether a window of [size] gets the frame.
+  static bool fits(Size size, {required bool finePointer}) =>
+      finePointer &&
+      size.width >= Sizes.phoneFrameBreakpoint &&
+      size.height >= Sizes.phoneFrameMinWindowHeight;
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    if (!enabled || media.size.width < Sizes.phoneFrameBreakpoint) {
+    if (!enabled ||
+        !fits(media.size, finePointer: finePointer ?? hasFinePointer)) {
       return child;
     }
 
@@ -35,6 +54,14 @@ class PhoneFrame extends StatelessWidget {
       Sizes.phoneFrameMaxHeight,
     );
     final frameSize = Size(Sizes.phoneFrameWidth, height);
+    // The column is centred, so this much of the window lies above and below
+    // it. Insets (an on screen keyboard, a notch) only reach the app where
+    // they overlap the column.
+    final gap = (media.size.height - height) / 2;
+    EdgeInsets clamp(EdgeInsets insets) => EdgeInsets.only(
+      top: math.max(0, insets.top - gap),
+      bottom: math.max(0, insets.bottom - gap),
+    );
 
     final phone = Container(
       key: const ValueKey('phone-frame'),
@@ -50,9 +77,9 @@ class PhoneFrame extends StatelessWidget {
         child: MediaQuery(
           data: media.copyWith(
             size: frameSize,
-            padding: EdgeInsets.zero,
-            viewPadding: EdgeInsets.zero,
-            viewInsets: EdgeInsets.zero,
+            padding: clamp(media.padding),
+            viewPadding: clamp(media.viewPadding),
+            viewInsets: clamp(media.viewInsets),
           ),
           child: child,
         ),
