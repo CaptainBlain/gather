@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/routes.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
@@ -590,7 +591,7 @@ class _TestCard extends ConsumerWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF2B2320), Color(0xFF5A3324), Color(0xFFBF4E28)],
+              colors: AppColors.testCardGradient,
             ),
           ),
           child: Column(
@@ -604,7 +605,7 @@ class _TestCard extends ConsumerWidget {
                     decoration: const BoxDecoration(
                       borderRadius: Radii.xsAll,
                       gradient: LinearGradient(
-                        colors: [Color(0xFFF3D48B), Color(0xFFC9A04E)],
+                        colors: AppColors.cardChipGradient,
                       ),
                     ),
                   ),

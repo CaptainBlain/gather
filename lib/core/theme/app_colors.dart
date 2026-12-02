@@ -11,6 +11,27 @@ abstract final class AppColors {
   /// The brand colour. White text on it meets WCAG AA (about 4.8:1).
   static const Color terracotta = Color(0xFFBF4E28);
 
+  /// Fixed brand gradient for hero surfaces. It does not change with the
+  /// theme, so white text on it always has enough contrast.
+  static const List<Color> brandGradient = [
+    Color(0xFFBF4E28),
+    Color(0xFF8E3A1F),
+    Color(0xFF4A2418),
+  ];
+
+  /// The demo payment card.
+  static const List<Color> testCardGradient = [
+    Color(0xFF2B2320),
+    Color(0xFF5A3324),
+    Color(0xFFBF4E28),
+  ];
+
+  /// The chip on the demo payment card.
+  static const List<Color> cardChipGradient = [
+    Color(0xFFF3D48B),
+    Color(0xFFC9A04E),
+  ];
+
   static const ColorScheme light = ColorScheme(
     brightness: Brightness.light,
     primary: terracotta,
