@@ -8,6 +8,7 @@ import '../../../core/theme/tokens.dart';
 import '../../bookings/application/bookings_providers.dart';
 import '../../events/domain/event_category.dart';
 import '../application/profile_providers.dart';
+import 'widgets/account_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -40,6 +41,8 @@ class ProfileScreen extends ConsumerWidget {
                 _Stat(value: interests.length, label: 'Interests'),
               ],
             ),
+            const SizedBox(height: Insets.lg),
+            const AccountCard(),
             const SizedBox(height: Insets.xxl),
             const _SectionTitle(
               title: 'Interests',

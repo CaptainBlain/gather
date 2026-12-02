@@ -8,6 +8,8 @@ import '../../features/bookings/application/bookings_providers.dart';
 import '../../features/bookings/data/firestore_bookings_repository.dart';
 import '../../features/events/application/events_providers.dart';
 import '../../features/events/data/firestore_events_repository.dart';
+import '../../features/profile/application/profile_providers.dart';
+import '../../features/profile/data/firebase_account_repository.dart';
 import 'firebase_config.dart';
 
 /// Starts Firebase, signs the member in anonymously and returns the overrides

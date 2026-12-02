@@ -2,7 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../events/domain/event_category.dart';
+import '../data/account_repository.dart';
+import '../domain/account.dart';
 import '../domain/member.dart';
+
+/// In memory by default; the Firebase backend overrides it.
+final accountRepositoryProvider = Provider<AccountRepository>((ref) {
+  final repository = InMemoryAccountRepository();
+  ref.onDispose(repository.dispose);
+  return repository;
+});
+
+final accountProvider = StreamProvider<Account>(
+  (ref) => ref.watch(accountRepositoryProvider).watchAccount(),
+);
 
 /// Demo member until Firebase Auth is wired up.
 final memberProvider = Provider<Member>(
