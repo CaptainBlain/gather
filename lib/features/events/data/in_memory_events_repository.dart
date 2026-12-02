@@ -20,7 +20,10 @@ class InMemoryEventsRepository implements EventsRepository {
   @override
   Stream<Event?> watchEvent(String id) => _watch(() => _events[id]);
 
-  @override
+  /// Holds [quantity] places on an event. Called by
+  /// `InMemoryBookingsRepository` when a booking is made.
+  ///
+  /// Throws [EventNotFoundException] or [NotEnoughSpotsException].
   Future<void> reserveSpots({
     required String eventId,
     required int quantity,
