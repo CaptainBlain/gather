@@ -41,13 +41,16 @@ class MapScreen extends ConsumerStatefulWidget {
 class _MapScreenState extends ConsumerState<MapScreen>
     with SingleTickerProviderStateMixin {
   final _map = MapController();
-  late final AnimationController _camera = AnimationController(
-    vsync: this,
-    duration: Motion.slow * 2,
-  );
+  late final AnimationController _camera;
   VoidCallback? _cameraListener;
   String? _selectedId;
   _City _city = _cities.first;
+
+  @override
+  void initState() {
+    super.initState();
+    _camera = AnimationController(vsync: this, duration: Motion.slow * 2);
+  }
 
   @override
   void dispose() {

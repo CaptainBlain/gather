@@ -185,7 +185,7 @@ class _StepLayout extends StatelessWidget {
               Insets.xl,
               Insets.lg,
             ),
-            child: actions,
+            child: SizedBox(width: double.infinity, child: actions),
           ),
         ),
       ],

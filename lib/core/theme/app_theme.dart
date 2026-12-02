@@ -18,10 +18,15 @@ abstract final class AppTheme {
     AppPalette palette, {
     required bool useGoogleFonts,
   }) {
-    final text = AppTypography.textTheme(
-      scheme.onSurface,
-      useGoogleFonts: useGoogleFonts,
-    );
+    // Resolve the type scale against Material's typography first, so the
+    // component themes below get complete styles (font family included).
+    final text = ThemeData(
+      colorScheme: scheme,
+      textTheme: AppTypography.textTheme(
+        scheme.onSurface,
+        useGoogleFonts: useGoogleFonts,
+      ),
+    ).textTheme;
 
     return ThemeData(
       useMaterial3: true,

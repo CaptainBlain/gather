@@ -11,11 +11,10 @@ import '../../features/profile/presentation/profile_screen.dart';
 import 'app_shell.dart';
 import 'routes.dart';
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
-
 final routerProvider = Provider<GoRouter>((ref) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final router = GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey,
     initialLocation: Routes.discover,
     routes: [
       StatefulShellRoute(
@@ -60,7 +59,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Detail and booking sit above the shell so the bottom bar is hidden.
       GoRoute(
         path: '/events/:id',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => EventDetailScreen(
           eventId: state.pathParameters['id']!,
           heroTag: state.extra is String ? state.extra! as String : null,
@@ -68,7 +67,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'book',
-            parentNavigatorKey: _rootNavigatorKey,
+            parentNavigatorKey: rootNavigatorKey,
             pageBuilder: (context, state) => MaterialPage(
               key: state.pageKey,
               fullscreenDialog: true,

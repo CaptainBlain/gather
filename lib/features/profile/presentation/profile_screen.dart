@@ -128,8 +128,11 @@ class _ProfileHeader extends ConsumerWidget {
                 ),
                 const SizedBox(height: Insets.xs),
                 Text(
-                  '${member.homeCity}  ·  Member since '
-                  '${DateFormat('MMMM y').format(member.memberSince)}',
+                  member.homeCity,
+                  style: context.text.titleSmall?.copyWith(color: onBrand),
+                ),
+                Text(
+                  'Member since ${DateFormat('MMMM y').format(member.memberSince)}',
                   style: context.text.bodyMedium?.copyWith(
                     color: onBrand.withValues(alpha: Opacities.high),
                   ),
