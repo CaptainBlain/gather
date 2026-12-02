@@ -107,7 +107,11 @@ class _EventDetailViewState extends ConsumerState<_EventDetailView> {
             flexibleSpace: FlexibleSpaceBar(
               background: Hero(
                 tag: widget.heroTag,
-                child: EventArtwork(category: event.category, seed: event.id),
+                child: EventArtwork(
+                  category: event.category,
+                  seed: event.id,
+                  layout: ArtworkLayout.hero,
+                ),
               ),
             ),
           ),

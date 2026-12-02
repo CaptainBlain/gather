@@ -113,6 +113,7 @@ class _FeaturedCard extends StatelessWidget {
                           child: EventArtwork(
                             category: event.category,
                             seed: event.id,
+                            layout: ArtworkLayout.card,
                             showScrim: true,
                           ),
                         ),
@@ -156,7 +157,7 @@ class _FeaturedCard extends StatelessWidget {
                           style: context.text.bodyMedium?.copyWith(
                             color: onArt.withValues(alpha: Opacities.high),
                           ),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
