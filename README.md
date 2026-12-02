@@ -43,7 +43,8 @@ Captured on an iPhone 17 Pro simulator by `tool/capture_screenshots.sh`, which d
 - **Booking flow**: choose one to four tickets, review a summary, pay with a clearly labelled test card, and finish on a confirmation with a celebratory tick and haptic feedback. Availability is checked again at confirmation, so a sold out event is handled gracefully.
 - **Bookings**: upcoming and past tabs, tickets drawn as tear off stubs with a reference, ticket count and amount paid.
 - **Map**: OpenStreetMap tiles through flutter_map (no API key), brand coloured pins with category icons, city shortcuts that glide the camera, and a card that slides up for the selected event.
-- **Profile**: interests, event reminders and a light, dark or system appearance switch.
+- **Profile**: interests, event reminders, a light, dark or system appearance switch, and an optional account that keeps a guest's bookings.
+- **Optional Firebase backend**: Cloud Firestore and Firebase Auth behind the same repository interfaces, with security rules tested on the emulator. See [Firebase backend](#firebase-backend).
 - **Design system**: tokens for colour, type, spacing, radii, elevation and motion, with a dark theme designed in its own right. See [docs/DESIGN.md](docs/DESIGN.md).
 - **Accessibility**: WCAG AA contrast checked in tests, 48 dp tap targets, semantic labels on cards, markers and controls.
 
@@ -58,7 +59,8 @@ flowchart TD
     UI["Presentation<br/>screens and widgets"] --> APP["Application<br/>Riverpod providers and controllers"]
     APP --> REPO["Repository interfaces<br/>EventsRepository, BookingsRepository, PaymentService"]
     REPO --> MEM["In memory implementations<br/>seeded from assets/data/events.json"]
-    REPO -.-> FB["Future: Firestore and Stripe<br/>same interfaces"]
+    REPO --> FB["Cloud Firestore and Firebase Auth<br/>selected with GATHER_BACKEND"]
+    REPO -.-> STRIPE["Future: Stripe in test mode<br/>behind PaymentService"]
     APP --> DOMAIN["Domain models<br/>Event, Booking, Member"]
 ```
 
@@ -75,7 +77,7 @@ lib/
 
 A few decisions worth calling out:
 
-- **Swappable data layer.** `EventsRepository` and `BookingsRepository` expose streams and a reservation call that map directly onto Firestore snapshot listeners and transactions. Replacing the two overrides in `main.dart` is all a live backend needs.
+- **Swappable data layer.** `EventsRepository` and `BookingsRepository` expose streams that map directly onto Firestore snapshot listeners. Creating a booking reserves the places in the same step: in memory for the demo, in one Firestore transaction for the live backend. `bootstrap.dart` picks the implementation at start up.
 - **Dates that never go stale.** Seed events store a day offset and a local start time, resolved against the current date when the app starts, so the demo always has a full calendar.
 - **A clock provider.** "Now" comes from a provider, so tests pin time and stay deterministic.
 - **Booking as a state machine.** `BookingFlowController` moves through tickets, review and confirmed steps, keeps payment behind a `PaymentService` interface, and turns race conditions (places selling out mid booking) into a clear message.
@@ -86,6 +88,7 @@ A few decisions worth calling out:
 | --- | --- |
 | Framework | Flutter 3.32.5, Dart 3.8 |
 | State | flutter_riverpod 3 (hand written providers, no code generation) |
+| Backend | Cloud Firestore and Firebase Auth (anonymous, upgradable to email), optional |
 | Navigation | go_router with a stateful shell route for the bottom navigation |
 | Maps | flutter_map with OpenStreetMap tiles and latlong2 |
 | Type | google_fonts (Fraunces and Plus Jakarta Sans) |
@@ -103,6 +106,74 @@ flutter run
 
 No API keys or environment variables are required. The map loads public OpenStreetMap tiles, so it needs a network connection.
 
+## Firebase backend
+
+The app runs on bundled demo data by default (`GATHER_BACKEND=memory`), so it needs no setup and the tests never touch the network. Switch to Cloud Firestore with `GATHER_BACKEND=firebase`.
+
+**How it fits together**
+
+- `FirestoreEventsRepository` and `FirestoreBookingsRepository` implement the same interfaces as the in memory versions.
+- Members are signed in anonymously with Firebase Auth when the app starts, so they can browse and book straight away.
+- Profile offers **Create an account**, which links an email and password to that same anonymous user (`linkWithCredential`). The user id stays the same, so every booking carries over.
+- A booking and the event's place count are written in one transaction, so places can never oversell.
+- Firebase settings are passed as compile time defines (`lib/core/firebase/firebase_config.dart`), so no generated config file is checked in. `config/firebase.local.json`, `lib/firebase_options.dart`, `GoogleService-Info.plist` and `google-services.json` are all git ignored.
+
+**Data model**
+
+| Collection | Fields |
+| --- | --- |
+| `events/{eventId}` | title, category, summary, description, hostName, hostBio, venueName, address, city, location (geo point), startsAt (timestamp), durationMinutes, pricePence, capacity, spotsTaken, featured, lastBookingId |
+| `bookings/{bookingId}` | userId, eventId, tickets, totalPence, paymentReference, createdAt (server timestamp) |
+
+**Security rules** (`firestore.rules`)
+
+- Events are readable by signed in members and cannot be edited, with one narrow exception: `spotsTaken` may rise by exactly the tickets of a booking the same member creates in the same write, and never past capacity.
+- Bookings are readable only by their owner and are created only by their owner. Rules check that tickets are 1 to 4, `eventId` is a string, the total matches the event price, and `createdAt` is the server time. Bookings cannot be edited or deleted from the app.
+
+**Running against your own project**
+
+1. Create a Firebase project with Cloud Firestore, register an iOS app and an Android app (`com.brasslanternstudios.gather`), and enable the **Anonymous** and **Email/Password** sign in providers under Authentication.
+2. Write the local config (git ignored) from your registered apps:
+
+   ```sh
+   tool/write_firebase_config.sh <project-id> <ios-app-id> <android-app-id>
+   ```
+
+   or copy `config/firebase.example.json` to `config/firebase.local.json` and fill it in.
+3. Deploy the rules and load the sample events:
+
+   ```sh
+   firebase deploy --only firestore:rules --project <project-id>
+   cd firestore && npm install && npm run seed -- --project <project-id>
+   ```
+
+   The seed script writes as your Firebase CLI login, with dates relative to today. Re-run it to refresh the dates.
+4. Run the app:
+
+   ```sh
+   flutter run --dart-define-from-file=config/firebase.local.json
+   ```
+
+**Local emulators**
+
+No project needed. Ports are set in `firebase.json` (Firestore 8085, Auth 9199).
+
+```sh
+firebase emulators:start --project demo-gather
+# in another terminal
+cd firestore && npm install && npm run seed -- --emulator
+flutter run --dart-define-from-file=config/firebase.emulator.json
+```
+
+On an Android emulator, add `--dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2`.
+
+To check the whole Firebase journey (anonymous sign in, booking under the rules, creating an account) on a simulator or device:
+
+```sh
+firebase emulators:exec --only firestore,auth --project demo-gather \
+  "node firestore/seed.mjs --emulator && flutter test integration_test/firebase_flow_test.dart -d <device> --dart-define-from-file=config/firebase.emulator.json"
+```
+
 ## Testing
 
 ```sh
@@ -114,6 +185,9 @@ The suite covers:
 
 - **Unit tests** for both repositories, the demo seed (every category, four cities, unique ids, no stale dates), formatters, the Discover filter providers and the booking flow controller, including a sold out race.
 - **A contrast test** that checks every text and container colour pair in both themes against WCAG AA.
+- **Firestore mapping tests** for events and bookings.
+- **A Firebase integration test** (`integration_test/firebase_flow_test.dart`) that runs the full guest to account journey against the emulators.
+- **Security rules tests** (`firestore/rules.test.mjs`) that run against the Firestore emulator: reading, editing and booking as owners, other members and signed out visitors. Run them with `cd firestore && npm install && npm test` (needs Java and the Firebase CLI).
 - **Widget tests** for every main screen: filtering Discover by category and search, event detail states, the full booking journey from Discover into Bookings, the Bookings tabs, map markers and the selected event card, and the Profile settings. The Discover test also runs Flutter's tap target and labelling guidelines.
 
 CI runs formatting, analysis and tests on every push and pull request (`.github/workflows/ci.yml`).
@@ -131,8 +205,8 @@ The script answers each capture request with `simctl`, so the images include the
 
 ## Roadmap
 
-- Firebase Auth for sign in, with the profile backed by the signed in user.
-- Cloud Firestore implementations of the events and bookings repositories, with bookings written in a transaction.
+- Sign in with Apple and Google, and signing back in on a new device, with the profile stored per user.
+- Booking cancellation, releasing places through the same transaction and rules pattern.
 - Stripe in test mode behind the existing `PaymentService` interface.
 - Push notifications for event reminders and waitlist places.
 - Real event photography with cached network images, keeping the generated artwork as a placeholder.
