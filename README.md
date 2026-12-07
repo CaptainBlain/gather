@@ -8,6 +8,16 @@ Gather is a community and lifestyle events app built in Flutter. Members discove
 
 **[Try it in your browser](https://bls-gather-showcase.web.app)**: the web build, live on Cloud Firestore. See [Web](#web).
 
+## Demo
+
+A 45 second walk through in light mode: Discover, a supper club booked with two tickets and a test card, the new ticket in Bookings, and the Map gliding to London.
+
+<p>
+  <img src="docs/demo/gather-demo.gif" alt="Gather demo: discovering an event, booking two places, viewing the booking and exploring the map" width="320">
+</p>
+
+[Watch it as an MP4](docs/demo/gather-demo.mp4). Recorded on an iPhone 17 Pro simulator by `tool/capture_demo_video.sh`, which drives the app with an integration test; the crosshair marks each tap.
+
 ## Screenshots
 
 Light mode: Discover, event detail, choosing tickets, test payment, booking confirmed, Bookings, Map and Profile.
@@ -233,6 +243,17 @@ tool/capture_screenshots.sh <udid>
 ```
 
 The script answers each capture request with `simctl`, so the images include the status bar, and writes them to `docs/screenshots/`. `flutter drive --driver test_driver/integration_test.dart --target integration_test/screenshots_test.dart` also works on any device, capturing the app window only.
+
+### Demo video
+
+`integration_test/demo_video_test.dart` walks Discover, a paid booking, Bookings and the map at a human pace. On an iOS simulator, with ffmpeg installed:
+
+```sh
+xcrun simctl status_bar <udid> override --time 9:41
+tool/capture_demo_video.sh <udid>
+```
+
+The test signals the start and end of the walk; the script records the simulator in between with `simctl io recordVideo` and writes `docs/demo/gather-demo.mp4` and the README GIF, `docs/demo/gather-demo.gif`.
 
 ## Roadmap
 
