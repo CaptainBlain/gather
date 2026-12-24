@@ -5,6 +5,6 @@ abstract final class Routes {
   static const bookings = '/bookings';
   static const profile = '/profile';
 
-  static String event(String id) => '/events/$id';
-  static String bookEvent(String id) => '/events/$id/book';
+  static String event(String id) => '/events/${Uri.encodeComponent(id)}';
+  static String bookEvent(String id) => '${event(id)}/book';
 }
