@@ -9,6 +9,7 @@ import '../../features/events/presentation/event_detail_screen.dart';
 import '../../features/events/presentation/map_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import 'app_shell.dart';
+import 'deep_links.dart';
 import 'routes.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -16,6 +17,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: Routes.discover,
+    redirect: (context, state) => DeepLinks.resolve(state.uri),
     routes: [
       StatefulShellRoute(
         builder: (context, state, navigationShell) => navigationShell,

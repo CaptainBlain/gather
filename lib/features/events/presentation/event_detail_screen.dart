@@ -32,11 +32,13 @@ class EventDetailScreen extends ConsumerWidget {
       ),
       AsyncData() || AsyncError() => Scaffold(
         appBar: AppBar(),
-        body: const Center(
+        body: Center(
           child: EmptyState(
             icon: Icons.event_busy_rounded,
             title: 'Event not found',
             message: 'This event may have been cancelled or removed.',
+            actionLabel: 'Browse events',
+            onAction: () => context.go(Routes.discover),
           ),
         ),
       ),
@@ -206,7 +208,9 @@ class _GlassBackButton extends StatelessWidget {
       child: IconButton(
         tooltip: 'Back',
         icon: const Icon(Icons.arrow_back_rounded),
-        onPressed: () => context.pop(),
+        // Opened from a link there is nothing underneath, so go to Discover.
+        onPressed: () =>
+            context.canPop() ? context.pop() : context.go(Routes.discover),
       ),
     );
   }

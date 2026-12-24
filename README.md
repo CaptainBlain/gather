@@ -51,6 +51,7 @@ In a desktop browser the app sits in a phone width column beside a short introdu
 - **Booking flow**: choose one to four tickets, review a summary, pay with a clearly labelled test card, and finish on a confirmation with a celebratory tick and haptic feedback. Availability is checked again at confirmation, so a sold out event is handled gracefully.
 - **Bookings**: upcoming and past tabs, tickets drawn as tear off stubs with a reference, ticket count and amount paid.
 - **Map**: OpenStreetMap tiles through flutter_map (no API key), brand coloured pins with category icons, city shortcuts that glide the camera, and a card that slides up for the selected event.
+- **Links to events**: `gather://event/<id>` opens an event in the app, and `/events/<id>` opens it in the browser. See [Links to events](#links-to-events).
 - **Profile**: interests, event reminders, a light, dark or system appearance switch, and an optional account that keeps a guest's bookings.
 - **Optional Firebase backend**: Cloud Firestore and Firebase Auth behind the same repository interfaces, with security rules tested on the emulator. See [Firebase backend](#firebase-backend).
 - **Design system**: tokens for colour, type, spacing, radii, elevation and motion, with a dark theme designed in its own right. See [docs/DESIGN.md](docs/DESIGN.md).
@@ -205,6 +206,24 @@ flutter run -d chrome --dart-define-from-file=config/firebase.local.json
 
 CI builds the web target on every push (demo data, no secrets, no deploy).
 
+## Links to events
+
+| Link | Opens |
+| --- | --- |
+| `gather://event/<id>` | The event in the iOS or Android app, from a cold start or while it is running |
+| `https://<host>/events/<id>` | The event in the web build |
+
+Both go through one redirect in `lib/core/routing/deep_links.dart`, which turns the link into an in app location. Back from a linked event goes to Discover, a link to an event that no longer exists offers a way back to browsing, and a `gather://` link the app does not recognise opens Discover. On iOS the app delegate hands `gather://` links to the router itself, because firebase_auth would otherwise answer them by asking for a Firebase app that the demo build does not have. Web addresses use paths rather than `#` fragments, which relies on the single page rewrite in `firebase.json`.
+
+With the demo data, on a simulator or an Android device:
+
+```sh
+xcrun simctl openurl booted "gather://event/evt-ldn-harvest-supper"
+adb shell am start -a android.intent.action.VIEW -d "gather://event/evt-ldn-harvest-supper"
+```
+
+Opening `https` links in the installed app (Universal Links and Android App Links) is not set up yet: it needs association files on the web host.
+
 ## Testing
 
 ```sh
@@ -215,6 +234,7 @@ flutter test
 The suite covers:
 
 - **Unit tests** for both repositories, the demo seed (every category, four cities, unique ids, no stale dates), formatters, the Discover filter providers and the booking flow controller, including a sold out race.
+- **Link tests** for every form of event link, a cold start from a link, going back from a linked event and a link to a missing event.
 - **A contrast test** that checks every text and container colour pair in both themes against WCAG AA.
 - **Firestore mapping tests** for events and bookings.
 - **A Firebase integration test** (`integration_test/firebase_flow_test.dart`) that runs the full guest to account journey against the emulators.
