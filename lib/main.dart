@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app.dart';
@@ -10,6 +11,9 @@ import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Web addresses without a #, so /events/<id> can be shared. Does nothing on
+  // iOS and Android.
+  usePathUrlStrategy();
   final overrides = await appOverrides(bundle: rootBundle);
   if (kIsWeb) await _loadFonts();
   runApp(ProviderScope(overrides: overrides, child: const GatherApp()));
